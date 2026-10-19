@@ -12,14 +12,6 @@
 #BiocManager::install("aoles/RBioFormats")
 
 
-cat("This CytoPb 0 script is under development.
-    Your best option is to use Fiji to open the qptiff
-    and save the image you want as a tiff.
-    And manually create a panel.csv file.\n")
-stop()
-
-# The problem is that only the first channel is saved into all channels of the tiff.
-
 
 
 # Give lots of memory for Java to be used by RBioFormats
@@ -79,15 +71,16 @@ for(i in 1:length(raw_filenames)){
   # Load raw images from the qptiff stack
   # series = 1 is usually the raw data (other series are slide images etc)
   # resolution = 1 is the highest resolution, specify qptiff_resolution above
-  img <- read.image(raw_filenames[i], series = 1, resolution = qptiff_res)
+  # normalize = FALSE keeps the original pixel values
+  img <- read.image(raw_filenames[i], series = 1, resolution = qptiff_res, normalize = FALSE)
   
   setTxtProgressBar(pb,i)
 
   # Detect the channel number and names
   g <- globalMetadata(img)
   names_list <- g[grep("^Name", names(g))]
-  # order channels by the metadata name
-  names_list = names_list[order(names(names_list))]
+  # order channels by the number in the metadata name, "Name #1", "Name #2" ...
+  names_list = names_list[order(as.numeric(sub(".*#", "", names(names_list))))]
   names <- unlist(names_list)
   
   # Make a panel file, all we know is the channel names (not the marker)
@@ -99,25 +92,13 @@ for(i in 1:length(raw_filenames)){
   assign(paste0("panel", i), panel)
   panel_names <- c(panel_names, image_name)
   
-  # The image seems to be loaded to fill 0-1
-  # We can specify 16-bit tiff to save
-  # but we must rescale for the bit depth
-  # which we read from the metadata
-  #metadataentry <- paste0("BitDepth #", qptiff_res)
-  #bitdepth <- as.numeric(g[metadataentry][[1]])
-  #if(is.na(bitdepth) | bitdepth<8 | bitdepth>16) bitdepth=16  # check
-  # or just use a value because the metadata is not consistent!
-  bitdepth <- 12
-  
-  # Save the channels to keep in a tiff in the img folder
-  c <- coreMetadata(img)
+  # Save the channels in a 16-bit tiff in the img folder, with the original values.
+  # (write.image saved the first channel into all channels of the tiff,
+  # and the AnnotatedImage must be made grayscale or writeImage sees colour planes)
   filename <- paste0(img_folder, image_name, ".tiff")
-  #writeImage(img, filename, bits.per.sample = 16)
-  write.image(img * 2^(bitdepth), filename, force = T, 
-              pixelType = "uint16",
-              littleEndian = TRUE)
+  EBImage::writeImage(EBImage::Image(as.array(img) / 65535, colormode = "Grayscale"), filename, bits.per.sample = 16)
 
-  rm(g,c)
+  rm(g)
 }
 close(pb)
 

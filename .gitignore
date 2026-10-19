@@ -1,0 +1,8 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Synthetic test data and the pipeline outputs written into it,
+# re-make with: Rscript "tests/Make Synthetic Test Data.R"
+test_data/synthetic/

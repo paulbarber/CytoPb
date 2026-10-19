@@ -82,6 +82,11 @@ for(i in 1:length(img_filenames)){
   images <- loadImages(img_filenames[i])   # will be a list of one image
   image_name <- names(images)[1]
   
+  # the image may have all the panel channels, extract the ones we need (as in script 1)
+  if(dim(images@listData[[1]])[3] > nKeep){
+    images@listData[[1]] <- images@listData[[1]][,,which(panel$keep==1)]
+  }
+
   # set dim names for the images
   dimnames(images@listData[[1]])[[3]] <- channels_needed
   

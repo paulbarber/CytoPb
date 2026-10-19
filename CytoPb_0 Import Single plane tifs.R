@@ -9,6 +9,7 @@
 # original image scale. It was written for the output of IMCDenoise which saves 
 # floating point images of unknown dynamic range.
 
+suppressMessages(library(cytomapper))
 suppressMessages(library(EBImage))
 suppressMessages(library(strex))
 
@@ -72,9 +73,9 @@ if(!file.exists(panel_filename)){
     all_the_same = TRUE
     for(i in 2:length(panel_names)){
       p <- get(paste0("panel", i))
-      if(!identical(p, panel)){
+      if(!identical(p, panel1)){   # compare the channel names
         filename <- paste0(working_folder, "/panel_", panel_names[i], ".csv")
-        write.csv(p, filename, row.names = F)
+        write.csv(data.frame(channel = 1:length(p), name = p, keep = 1), filename, row.names = F)
         all_the_same = FALSE
       }
     }

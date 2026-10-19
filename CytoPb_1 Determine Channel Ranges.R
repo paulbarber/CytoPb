@@ -112,7 +112,7 @@ for(i in 1:length(img_filenames)){
     }
     
     # extract the image channels that we need
-    images[i]@listData[[1]] <- images[i]@listData[[1]][,,which(panel$keep==1)]
+    images[1]@listData[[1]] <- images[1]@listData[[1]][,,which(panel$keep==1)]
 
   }
   # Otherwise the number of image channels must be the keep channels
