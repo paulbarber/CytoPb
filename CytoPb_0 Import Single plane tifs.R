@@ -47,7 +47,7 @@ if(!file.exists(panel_filename)){
   for(i in 1:length(folder_names)){
     
     folder <- folder_names[i]
-    image_names <- list.files(path = folder, pattern = "*.tif")
+    image_names <- list.files(path = folder, pattern = "\\.tiff?$")
     
     if(length(image_names) < 1) next    # skip empty folders
     
@@ -100,7 +100,7 @@ panel_keep_names <- panel$name[panel$keep == 1]
 for(i in 1:length(folder_names)){
   
   folder <- folder_names[i]
-  image_paths <- list.files(path = folder, pattern = "*.tif", full.names = T)
+  image_paths <- list.files(path = folder, pattern = "\\.tiff?$", full.names = T)
 
   print(folder)
   

@@ -74,8 +74,8 @@ print(panel_needed)
 sink(file = NULL)
 
 # Get names of images
-img_filenames <- list.files(image_location, pattern = "*.tif", full.names = T)
-img_names <- str_before_last_dot(list.files(image_location, pattern = "*.tif", full.names = F))
+img_filenames <- list.files(image_location, pattern = "\\.tiff?$", full.names = T)
+img_names <- str_before_last_dot(list.files(image_location, pattern = "\\.tiff?$", full.names = F))
 
 # Get number of rows in panel.csv
 nRows <- dim(panel)[1]

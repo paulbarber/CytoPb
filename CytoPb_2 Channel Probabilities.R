@@ -13,13 +13,13 @@ suppressMessages(library(cytomapper))
 suppressMessages(library(ggplot2))
 
 # source all the helper functions
-sapply(list.files("R", pattern = "*.R", full.names = T), source)
+sapply(list.files("R", pattern = "\\.R$", full.names = T), source)
 
 # -------- OPTIMISATION OPTION --------
 # To test the positive value for a particular channel and/or image
 # insert those here, and then only those options will be run for a quick check.
 # Output will be in channel_png_TEST folder.
-# When you are done checking, make sure to remove the names and (set as ""), 
+# When you are done checking, make sure to remove the names (set as "" or rm()),
 # and run this script in full.
 # These can be set outside this script.
 #use_global_ranges <- TRUE   # can make sure which pos value we are using
@@ -37,6 +37,10 @@ global_data_filename <- paste0(working_folder, "/CytoPb.RData")
 
 # Read previous session
 load(global_data_filename)
+
+# An empty TEST option is the same as not setting it
+if(exists("TEST_specific_image") && !nzchar(TEST_specific_image)) rm(TEST_specific_image)
+if(exists("TEST_specific_channel") && !nzchar(TEST_specific_channel)) rm(TEST_specific_channel)
 
 # folder to save channel QC images to
 channel_png_folder <- paste0(working_folder, "/channel_png/")

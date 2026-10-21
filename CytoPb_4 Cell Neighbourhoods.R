@@ -178,6 +178,11 @@ if(exists(paste0("region_data_", grid_size))){
 
 
 cat("kmeans clustering...\n")
+# kmeans needs more regions than clusters
+if(dim(data)[1] <= targetClusterNumber){
+  stop(paste0("There are only ", dim(data)[1], " regions to make ", targetClusterNumber, " clusters.\n",
+              "Set a smaller neighbourhood_number_of_clusters or neighbourhood_grid_size_um."))
+}
 # Cluster the UMAP plot
 #cl <- kmeans(u, 20)
 # OR Cluster the data

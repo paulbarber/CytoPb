@@ -35,7 +35,7 @@ dir.create(img_folder, showWarnings = F)
 
 # Get names of raw images, recursively into all folders
 raw_filenames <- list.files(raw_folder, 
-                            pattern = "*.txt$", 
+                            pattern = "\\.txt$", 
                             full.names = T,
                             recursive = T)
 

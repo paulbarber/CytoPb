@@ -28,6 +28,14 @@ global_data_filename <- paste0(working_folder, "/CytoPb.RData")
 # Read previous session
 load(global_data_filename)
 
+# Overwrite existing results without asking, needed when not running interactively
+if(!exists("overwrite_results")){
+  overwrite = FALSE
+}else{
+  overwrite = overwrite_results
+  rm(overwrite_results)   # this stops in going into global_data_filename and being overwritten if changed and rerun
+}
+
 
 # Output File Locations
 # Check for existing data.
@@ -35,9 +43,14 @@ results_folder <- paste0(working_folder, "/CellType_Results")
 r <- dir.create(results_folder, showWarnings = F)
 if(!r){   # Folder already exists, data may be overwritten
   cat("WARNING: CellType_Results folder already exisits.\nData will be overwritten. You could rename the previous results folder.\n")
-  cat("Enter 'y' to proceed:\n")
-  proceed = readLines(n=1)
-  stopifnot(proceed == "y")
+  if(!overwrite){
+    if(!interactive()){
+      stop("CellType_Results folder already exists. Rename it, or set overwrite_results = TRUE to overwrite it.")
+    }
+    cat("Enter 'y' to proceed:\n")
+    proceed = readLines(n=1)
+    stopifnot(proceed == "y")
+  }
 }
 
 celltype_objects_folder <- paste0(results_folder, "/objects/")

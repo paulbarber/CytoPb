@@ -34,8 +34,8 @@ dir.create(img_folder, showWarnings = F)
 
 
 # Get names of raw images
-raw_filenames <- list.files(raw_folder, pattern = "*.tif", full.names = T)
-#raw_names <- str_before_last_dot(list.files(raw_folder, pattern = "*.tif", full.names = F))
+raw_filenames <- list.files(raw_folder, pattern = "\\.tiff?$", full.names = T)
+#raw_names <- str_before_last_dot(list.files(raw_folder, pattern = "\\.tiff?$", full.names = F))
 
 # read in the channel names
 cn <- read.delim(channelNames_filename, header = F)
