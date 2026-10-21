@@ -67,6 +67,32 @@ lastLines <- function(file, n = 3){
   paste(trimws(tail(l[nzchar(trimws(l))], n)), collapse = " | ")
 }
 
+# Raw pixel values of the kept channels as [x, y, channel], read directly from
+# the raw files to check that each import keeps the original values
+readRawValues <- function(dataset, wf, image_name, keep_names){
+  raw_files <- list.files(file.path(wf, "raw"), recursive = T, full.names = T)
+  if(dataset == "imc_txt"){
+    d <- read.delim(raw_files[basename(raw_files) == paste0(image_name, ".txt")], check.names = F)
+    cols <- sapply(keep_names, function(n) grep(paste0("-", n, "("), names(d), fixed = T))
+    return(array(as.matrix(d[, cols]), dim = c(max(d$X) + 1, max(d$Y) + 1, length(keep_names))))
+  }
+  if(dataset == "codex_tif"){
+    pages <- tiff::readTIFF(raw_files[basename(raw_files) == paste0(image_name, ".tif")], all = T, as.is = T)
+    channel_names <- sub(" - .*", "", readLines(file.path(wf, "channelNames.txt")))
+    pages <- pages[match(keep_names, channel_names)]
+  } else if(dataset == "single_plane_tifs"){   # float tiffs, read unscaled
+    pages <- lapply(keep_names, function(n)
+      tiff::readTIFF(file.path(wf, "raw", image_name, paste0(n, ".tiff"))))
+  } else {   # qptiff, the resolution 2 pages follow the full resolution channels and the thumbnail
+    pages <- tiff::readTIFF(raw_files[basename(raw_files) == paste0(image_name, ".qptiff")], all = T, as.is = T)
+    n <- length(keep_names)
+    pages <- pages[(n + 2):(2*n + 1)]
+  }
+  simplify2array(lapply(pages, t))   # tiff rows are y
+}
+# multiplier to get from loadImages values of the img tiffs back to raw values
+img_scale <- c(imc_txt = 65535, codex_tif = 65535, single_plane_tifs = 2^16, qptiff = 65535)
+
 readLabels <- function(file, dims){
   # ground truth labels, resampled (nearest) to the size of an imported image
   g <- round(loadImages(file)[[1]] * 65535)
@@ -126,6 +152,20 @@ for(t in 1:nrow(tests)){
 
     record(dataset, paste(image_name, "has signal"), all(apply(img, 3, max) > 0),
            paste("max per channel", paste(signif(apply(img, 3, max), 2), collapse = ",")))
+
+    # the img tiff should have the raw values, integer counts exactly
+    raw_values <- readRawValues(dataset, wf, image_name, keep_names)
+    imported <- img * img_scale[[dataset]]
+    if(dataset != "single_plane_tifs") imported <- round(imported)
+    if(!identical(dim(imported), dim(raw_values))){
+      record(dataset, paste(image_name, "pixel values kept"), FALSE,
+             paste("raw is", paste(dim(raw_values), collapse = "x")))
+    } else {
+      err <- abs(imported - raw_values) / pmax(abs(raw_values), 1)
+      record(dataset, paste(image_name, "pixel values kept"), max(err) < 1e-3,
+             paste0("max relative error ", signif(max(err), 2), ", ",
+                    round(100 * mean(err >= 1e-3), 1), "% of values changed"))
+    }
 
     # each marker should be brighter in its positive cell types, which also
     # shows the channels are in the right order and not duplicated

@@ -89,8 +89,10 @@ for(i in 1:length(raw_filenames)){
   # Save the channels to keep in a tiff in the img folder
   filename <- paste0(img_folder, image_name, ".tiff")
   img_keep <- img[,,named]
-  writeImage(img_keep/2^16, filename, bits.per.sample = 16)
-  
+  # writeImage maps 0-1 to 0-65535 and truncates, so scale by 65535 (not 2^16, which
+  # loses one count from every pixel) and round, fractional counts cannot be stored.
+  writeImage(pmin(round(img_keep), 65535)/65535, filename, bits.per.sample = 16)
+
   # NB these are 16bit images with original scale, Steinbock output are 32bit (unknown range).
   # If they are saved without scaling, they somehow get thresholded and become binary.
   # This seems to be a problem with EBImage.
