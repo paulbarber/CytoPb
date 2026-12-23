@@ -19,6 +19,8 @@ Script 0 is data import. It will expect a "raw" folder of raw data and will make
 
 Scripts 1, 2 and 3 run through producing the cell type probability maps based on a set of tiff stacks in the img folder and a panel.csv file. After script 2 you can check the channel png folder to see if reasonable positive marker areas have been identified. If not, the pos_value_table.csv file can be adjusted manually (decrease the value to assign more positive signal in this channel).
 
+Set `use_blob_ranges = TRUE` before script 1 to find the channel ranges from the brightness of rough blobs of signal, instead of a threshold at half of the image maximum. This is less affected by bright debris and by markers with no positive cells. No cells are segmented. Positive values are usually lower than those from the default method, so maps will show more positive area.
+
 Scripts 2a and 2b are unfinished, but may allow for exploratory analysis by clustering pixels into cell type clusters.
 
 Script 4 will grid the images into neighbourhoods and cluster these into tissue neighbourhood types based on cell content.

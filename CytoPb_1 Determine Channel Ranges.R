@@ -14,6 +14,10 @@
 # output: pos_value_table.csv neg_value_table.csv
 # Save the complete workspace for follow on scripts.
 
+# Option: use_blob_ranges <- TRUE to find the ranges from the brightness of rough
+# blobs of signal, which is less affected by bright debris and by channels with
+# no positive cells. The default is a threshold at half of the image maximum.
+
 
 #if (!require("BiocManager", quietly = TRUE))
 #    install.packages("BiocManager")
@@ -25,6 +29,7 @@ suppressMessages(library(strex))
 
 # source the helper functions
 source("R/estimateNegPosValue.R")
+source("R/estimateNegPosFromBlobs.R")
 source("R/plotPosValues.R")
 
 # Set the scale of the blurring in pixels, in tests 3 pixels is best (3 um)
@@ -40,6 +45,14 @@ if(!exists("working_folder")){
 }
 
 cat(paste("CytoPb 1 Working in: ", working_folder, "\n"))
+
+# Are we going to find the ranges from blobs?
+if(!exists("use_blob_ranges")){
+  use_blobs = FALSE
+}else{
+  use_blobs = use_blob_ranges
+  rm(use_blob_ranges)   # this stops it going into global_data_filename
+}
 
 global_data_filename <- paste0(working_folder, "/CytoPb.RData")
 
@@ -124,7 +137,11 @@ for(i in 1:length(img_filenames)){
   
   for(channel in channelNames(images)){
     
-    vals <- estimateNegPosValue(images[1], channel, sigma = sigma)
+    if(use_blobs){
+      vals <- estimateNegPosFromBlobs(images[1], channel, sigma = sigma)
+    } else {
+      vals <- estimateNegPosValue(images[1], channel, sigma = sigma)
+    }
     
     neg_table[which(neg_table$Channel == channel), image_name] = vals[1] 
     pos_table[which(pos_table$Channel == channel), image_name] = vals[2] 
@@ -161,6 +178,12 @@ if(length(img_filenames) > 1){
 } else {  # only 1 image
   neg_table$global <- neg_table[,3]
   pos_table$global <- pos_table[,3]
+}
+
+no_positive <- pos_table$Channel[is.na(pos_table$global)]
+if(length(no_positive) > 0){
+  cat(paste("WARNING: No positive signal was found in any image for:", paste(no_positive, collapse = ", "),
+            "\nThese channels will be negative everywhere, unless you set a value in pos_value_table.csv\n"))
 }
 
 plotPosValues(pos_table, pos_value_plot_filename)
